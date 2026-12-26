@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Desk Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <h1>Desk Notes</h1>
+    <form class="task-form" id="task-form">
+      <input type="text" id="task-input" aria-label="Task title" placeholder="What's on your mind?">
+      <select id="priority-select" aria-label="Priority">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+      </select>
+      <button type="button">Add task</button>
+    </form>
+  </header>
+
+  <main class="board">
+    <!-- waiting to be started -->
+    <section class="column" id="todo">
+      <h2 class="column-title">To Do <span class="task-count">(2)</span></h2>
+      <ul class="task-list">
+        <li class="task-card">
+          <h3 class="task-title">Revise Flexbox before I forget it again</h3>
+          <p class="task-meta">
+            <span class="priority priority-high">High</span>
+            <time datetime="2026-12-28">28 Dec</time>
+          </p>
+        </li>
+        <li class="task-card">
+          <h3 class="task-title">Clean up my Downloads folder</h3>
+          <p class="task-meta">
+            <span class="priority priority-low">Low</span>
+            <time datetime="2027-01-10">10 Jan</time>
+          </p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- on the desk right now -->
+    <section class="column" id="in-progress">
+      <h2 class="column-title">In Progress <span class="task-count">(2)</span></h2>
+      <ul class="task-list">
+        <li class="task-card">
+          <h3 class="task-title">Make this board look less boring</h3>
+          <p class="task-meta">
+            <span class="priority priority-medium">Medium</span>
+            <time datetime="2026-12-29">29 Dec</time>
+          </p>
+        </li>
+        <li class="task-card">
+          <h3 class="task-title">Record the demo video</h3>
+          <p class="task-meta">
+            <span class="priority priority-high">High</span>
+            <time datetime="2026-12-30">30 Dec</time>
+          </p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- finished -->
+    <section class="column" id="done">
+      <h2 class="column-title">Done <span class="task-count">(1)</span></h2>
+      <ul class="task-list">
+        <li class="task-card">
+          <h3 class="task-title">Figure out git init</h3>
+          <p class="task-meta">
+            <span class="priority priority-low">Low</span>
+            <time datetime="2026-12-26">26 Dec</time>
+          </p>
+        </li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
