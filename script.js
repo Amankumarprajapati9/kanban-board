@@ -31,6 +31,9 @@ const filterSelect = document.querySelector("#filter-select");
 const importButton = document.querySelector("#import-button");
 const clearButton = document.querySelector("#clear-button");
 const message = document.querySelector("#message");
+const dueInput = document.querySelector("#due-input");
+const progress = document.querySelector("#progress");
+const progressText = document.querySelector("#progress-text");
 
 function createButton(label, action, description) {
   const button = document.createElement("button");
@@ -41,10 +44,18 @@ function createButton(label, action, description) {
   return button;
 }
 
+// Today's date as YYYY-MM-DD in local time
+function today() {
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  return now.toISOString().slice(0, 10);
+}
+
 function createCard(task) {
   const card = document.createElement("li");
   card.className = "task-card";
   card.dataset.id = task.id;
+  card.draggable = true;
 
   const title = document.createElement("h3");
   title.className = "task-title";
@@ -63,9 +74,21 @@ function createCard(task) {
   if (task.status !== "done") {
     actions.append(createButton("→", "right", "Move right"));
   }
+  actions.append(createButton("Edit", "edit", "Edit task title"));
   actions.append(createButton("Delete", "delete", "Delete task"));
 
-  card.append(title, priority, actions);
+  card.append(title, priority);
+
+  if (task.due) {
+    const overdue = task.status !== "done" && task.due < today();
+    const due = document.createElement("p");
+    due.className = "due-date";
+    due.textContent = (overdue ? "Overdue: " : "Due: ") + task.due;
+    card.classList.toggle("overdue", overdue);
+    card.append(due);
+  }
+
+  card.append(actions);
   return card;
 }
 
@@ -77,6 +100,11 @@ function render() {
     task.title.toLowerCase().includes(query) &&
     (level === "all" || task.priority === level)
   );
+
+  const done = tasks.filter(task => task.status === "done").length;
+  const percent = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+  progress.value = percent;
+  progressText.textContent = percent + "%";
 
   statuses.forEach(function (status) {
     const column = document.getElementById(status);
@@ -99,8 +127,9 @@ form.addEventListener("submit", function (event) {
     return;
   }
 
-  tasks.push({ id: Date.now(), title: title, priority: prioritySelect.value, status: "todo" });
+  tasks.push({ id: Date.now(), title: title, priority: prioritySelect.value, status: "todo", due: dueInput.value });
   input.value = "";
+  dueInput.value = "";
   saveTasks();
   render();
 });
@@ -113,17 +142,38 @@ board.addEventListener("click", function (event) {
   const id = Number(event.target.closest(".task-card").dataset.id);
   const task = tasks.find(item => item.id === id);
 
-  if (action === "delete") {
+  if (action === "edit") {
+    editTask(task);
+  } else if (action === "delete") {
     if (!confirm('Delete "' + task.title + '"?')) return;
     tasks = tasks.filter(item => item.id !== id);
+    saveTasks();
+    render();
+    input.focus();
+    return;
   } else {
     const step = action === "right" ? 1 : -1;
     task.status = statuses[statuses.indexOf(task.status) + step];
+    saveTasks();
+    render();
   }
 
-  saveTasks();
-  render();
+  // render() rebuilds the cards, so put keyboard focus back
+  const card = board.querySelector('[data-id="' + id + '"]');
+  if (card) {
+    const sameButton = card.querySelector('[data-action="' + action + '"]');
+    (sameButton || card.querySelector("button")).focus();
+  }
 });
+
+function editTask(task) {
+  const newTitle = prompt("Edit task title:", task.title);
+  if (newTitle !== null && newTitle.trim() !== "") {
+    task.title = newTitle.trim();
+    saveTasks();
+    render();
+  }
+}
 
 // Stretch goal: double-click a title to edit it
 board.addEventListener("dblclick", function (event) {
@@ -131,13 +181,36 @@ board.addEventListener("dblclick", function (event) {
 
   const id = Number(event.target.closest(".task-card").dataset.id);
   const task = tasks.find(item => item.id === id);
-  const newTitle = prompt("Edit task title:", task.title);
+  editTask(task);
+});
 
-  if (newTitle !== null && newTitle.trim() !== "") {
-    task.title = newTitle.trim();
+// Drag and drop
+board.addEventListener("dragstart", function (event) {
+  const card = event.target.closest(".task-card");
+  if (card) event.dataTransfer.setData("text/plain", card.dataset.id);
+});
+
+document.querySelectorAll(".column").forEach(function (column) {
+  column.addEventListener("dragover", function (event) {
+    event.preventDefault(); // allows the drop
+    column.classList.add("drag-over");
+  });
+
+  column.addEventListener("dragleave", function (event) {
+    // Ignore moves between elements inside the same column
+    if (!column.contains(event.relatedTarget)) column.classList.remove("drag-over");
+  });
+
+  column.addEventListener("drop", function (event) {
+    event.preventDefault();
+    column.classList.remove("drag-over");
+    const id = Number(event.dataTransfer.getData("text/plain"));
+    const task = tasks.find(item => item.id === id);
+    if (!task) return;
+    task.status = column.id;
     saveTasks();
     render();
-  }
+  });
 });
 
 searchInput.addEventListener("input", render);

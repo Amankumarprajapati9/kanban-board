@@ -34,3 +34,18 @@ button { background: var(--medium); font-weight: bold; cursor: pointer; }
   .column { min-height: 150px; }
   .column + .column { border-left: 0; }
 }
+
+/* Week 4 */
+.task-card { cursor: grab; }
+.column.drag-over { background: rgb(255 255 255 / 0.3); outline: 3px dashed var(--ink); }
+:focus-visible { outline: 3px solid #1f4fd1; outline-offset: 2px; }
+.app-header :focus-visible { outline-color: var(--medium); }
+.due-date { font-size: 0.85rem; margin-top: 8px; }
+.task-card.overdue { border: 3px solid #b00020; }
+.overdue .due-date { color: #8a0018; font-weight: bold; }
+progress { height: 14px; }
+@media (max-width: 699px) {
+  .board { padding: 12px; gap: 16px; }
+  .column { padding: 0; }
+  .task-actions button { padding: 10px 14px; }
+}

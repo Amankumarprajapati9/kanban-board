@@ -17,10 +17,14 @@
         <option value="medium" selected>Medium</option>
         <option value="high">High</option>
       </select>
+      <label for="due-input">Due date (optional)</label>
+      <input type="date" id="due-input">
       <button type="submit">Add task</button>
     </form>
 
     <div class="tools">
+      <label for="progress">Done: <span id="progress-text">0%</span></label>
+      <progress id="progress" max="100" value="0"></progress>
       <input type="search" id="search-input" aria-label="Search tasks" placeholder="Search tasks">
       <select id="filter-select" aria-label="Filter by priority">
         <option value="all">All priorities</option>
