@@ -1,81 +1,31 @@
-:root {
-  --cork: #b9875a;
-  --paper: #fffdf6;
-  --ink: #2b2118;
-  --low: #c5e8b7;
-  --medium: #ffe678;
-  --high: #ffb3a7;
-}
-
+:root { --cork: #b9875a; --paper: #fffdf6; --ink: #2b2118; --low: #c5e8b7; --medium: #ffe678; --high: #ffb3a7; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Trebuchet MS", sans-serif; color: var(--ink); background: var(--cork); display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
 
-body {
-  font-family: "Trebuchet MS", sans-serif;
-  color: var(--ink);
-  background: var(--cork);
-  display: grid;
-  grid-template-columns: 230px 1fr;
-  min-height: 100vh;
-}
-
-/* sidebar */
 .app-header { background: var(--ink); color: var(--paper); padding: 24px 16px; }
 .app-header h1 { margin-bottom: 24px; }
 .task-form { display: flex; flex-direction: column; gap: 10px; }
-input, select, button { font: inherit; width: 100%; padding: 10px; border: 0; }
+input, select, button { font: inherit; padding: 10px; border: 0; }
+.task-form > * { width: 100%; }
 button { background: var(--medium); font-weight: bold; cursor: pointer; }
 
-/* board */
-.board {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding: 24px;
-}
-
-.column { padding: 0 16px; min-height: 300px; }
+.board { display: grid; grid-template-columns: repeat(3, 1fr); padding: 24px; }
+.column { padding: 0 16px; min-height: 300px; min-width: 0; }
 .column + .column { border-left: 3px dotted var(--paper); }
-
-.column-title {
-  background: var(--paper);
-  text-align: center;
-  font-size: 1.1rem;
-  padding: 8px;
-  margin-bottom: 24px;
-}
-
+.column-title { background: var(--paper); text-align: center; font-size: 1.1rem; padding: 8px; margin-bottom: 24px; }
 .task-list { list-style: none; }
 
-/* sticky notes */
-.task-card {
-  position: relative;
-  padding: 24px 14px 14px;
-  margin-bottom: 20px;
-  box-shadow: 3px 5px 8px rgb(0 0 0 / 0.25);
-  transform: rotate(-1.5deg);
-}
-
+.task-card { position: relative; padding: 24px 14px 14px; margin-bottom: 20px; box-shadow: 3px 5px 8px rgb(0 0 0 / 0.25); transform: rotate(-1.5deg); overflow-wrap: anywhere; }
 .task-card:nth-child(even) { transform: rotate(1.5deg); }
-
-/* pin */
-.task-card::before {
-  content: "";
-  position: absolute;
-  top: 6px;
-  left: calc(50% - 6px);
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #c0392b;
-}
-
-/* whole note takes its priority colour */
+.task-card::before { content: ""; position: absolute; top: 6px; left: calc(50% - 6px); width: 12px; height: 12px; border-radius: 50%; background: #c0392b; }
 .task-card:has(.priority-low) { background: var(--low); }
 .task-card:has(.priority-medium) { background: var(--medium); }
 .task-card:has(.priority-high) { background: var(--high); }
 
-.task-title { font-size: 1rem; margin-bottom: 14px; }
-.task-meta { display: flex; justify-content: space-between; font-size: 0.85rem; }
-.priority { font-weight: bold; }
+.task-title { font-size: 1rem; margin-bottom: 10px; }
+.priority { font-size: 0.8rem; font-weight: bold; }
+.task-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.task-actions button { background: var(--paper); padding: 4px 10px; font-size: 0.85rem; }
 
 @media (max-width: 699px) {
   body, .board { grid-template-columns: 1fr; align-content: start; }
