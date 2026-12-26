@@ -1,10 +1,23 @@
-// The array is the only source of truth. Change it, then call render().
-let tasks = [
-  { id: 1, title: "Revise Flexbox", priority: "high", status: "todo" },
-  { id: 2, title: "Clean up Downloads folder", priority: "low", status: "todo" },
-  { id: 3, title: "Record the demo video", priority: "medium", status: "in-progress" },
-  { id: 4, title: "Figure out git init", priority: "low", status: "done" }
-];
+const STORAGE_KEY = "kanbanTasks";
+const API_URL = "https://jsonplaceholder.typicode.com/todos?_limit=5";
+
+// Read saved tasks. Fall back to an empty array if there is nothing usable.
+function loadTasks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return Array.isArray(saved) ? saved : [];
+  } catch (error) {
+    console.error("Could not load tasks:", error);
+    return [];
+  }
+}
+
+function saveTasks() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+}
+
+// The array is the only source of truth. Change it, save it, then render().
+let tasks = loadTasks();
 
 // These match the column ids in index.html
 const statuses = ["todo", "in-progress", "done"];
@@ -13,6 +26,11 @@ const form = document.querySelector("#task-form");
 const input = document.querySelector("#task-input");
 const prioritySelect = document.querySelector("#priority-select");
 const board = document.querySelector(".board");
+const searchInput = document.querySelector("#search-input");
+const filterSelect = document.querySelector("#filter-select");
+const importButton = document.querySelector("#import-button");
+const clearButton = document.querySelector("#clear-button");
+const message = document.querySelector("#message");
 
 function createButton(label, action, description) {
   const button = document.createElement("button");
@@ -52,10 +70,18 @@ function createCard(task) {
 }
 
 function render() {
+  // Search and filter only change what is shown, never the saved data
+  const query = searchInput.value.trim().toLowerCase();
+  const level = filterSelect.value;
+  const visible = tasks.filter(task =>
+    task.title.toLowerCase().includes(query) &&
+    (level === "all" || task.priority === level)
+  );
+
   statuses.forEach(function (status) {
     const column = document.getElementById(status);
     const list = column.querySelector(".task-list");
-    const columnTasks = tasks.filter(task => task.status === status);
+    const columnTasks = visible.filter(task => task.status === status);
 
     list.innerHTML = "";
     columnTasks.forEach(task => list.append(createCard(task)));
@@ -75,6 +101,7 @@ form.addEventListener("submit", function (event) {
 
   tasks.push({ id: Date.now(), title: title, priority: prioritySelect.value, status: "todo" });
   input.value = "";
+  saveTasks();
   render();
 });
 
@@ -94,6 +121,7 @@ board.addEventListener("click", function (event) {
     task.status = statuses[statuses.indexOf(task.status) + step];
   }
 
+  saveTasks();
   render();
 });
 
@@ -107,8 +135,48 @@ board.addEventListener("dblclick", function (event) {
 
   if (newTitle !== null && newTitle.trim() !== "") {
     task.title = newTitle.trim();
+    saveTasks();
     render();
   }
+});
+
+searchInput.addEventListener("input", render);
+filterSelect.addEventListener("change", render);
+
+importButton.addEventListener("click", async function () {
+  importButton.disabled = true;
+  message.textContent = "Importing...";
+
+  try {
+    const response = await fetch(API_URL);
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const items = await response.json();
+
+    const imported = items.map((item, index) => ({
+      id: Date.now() + index,
+      title: item.title,
+      priority: "medium",
+      status: item.completed ? "done" : "todo"
+    }));
+
+    tasks.push(...imported);
+    saveTasks();
+    render();
+    message.textContent = "Imported " + imported.length + " tasks.";
+  } catch (error) {
+    console.error(error);
+    message.textContent = "Couldn't import tasks. Check your internet connection and try again.";
+  } finally {
+    importButton.disabled = false;
+  }
+});
+
+clearButton.addEventListener("click", function () {
+  if (!confirm("Delete all tasks?")) return;
+  tasks = [];
+  saveTasks();
+  message.textContent = "";
+  render();
 });
 
 render();

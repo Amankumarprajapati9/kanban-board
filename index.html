@@ -19,6 +19,19 @@
       </select>
       <button type="submit">Add task</button>
     </form>
+
+    <div class="tools">
+      <input type="search" id="search-input" aria-label="Search tasks" placeholder="Search tasks">
+      <select id="filter-select" aria-label="Filter by priority">
+        <option value="all">All priorities</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+      <button type="button" id="import-button">Import sample tasks</button>
+      <button type="button" id="clear-button">Clear board</button>
+      <p id="message" role="status"></p>
+    </div>
   </header>
 
   <main class="board">
